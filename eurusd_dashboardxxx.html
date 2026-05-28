@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUR/USD Dashboard · En Vivo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c0f;--bg2:#111418;--bg3:#181c22;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--text:#e8eaf0;--text2:#8a909c;--text3:#545a66;--green:#00d68f;--gdim:rgba(0,214,143,0.12);--red:#ff4d6a;--rdim:rgba(255,77,106,0.12);--blue:#4d9fff;--amber:#ffb347;--adim:rgba(255,179,71,0.1);--r:10px;--rs:6px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-size:14px;}
+body{min-height:100vh;}
+.app{max-width:1100px;margin:0 auto;padding:24px 20px;display:grid;gap:16px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.logo-pair{font-size:24px;font-weight:600;letter-spacing:-.5px;}
+.live-pill{display:flex;align-items:center;gap:6px;background:var(--gdim);border:1px solid rgba(0,214,143,0.2);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--green);font-family:'IBM Plex Mono',monospace;}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pp 1.4s ease infinite;}
+@keyframes pp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:6px 14px;color:var(--text2);font-size:12px;cursor:pointer;font-family:'Sora',sans-serif;transition:all .15s;}
+.btn:hover{background:var(--bg2);color:var(--text);border-color:var(--blue);}
+.price-hero{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.price-big{font-size:44px;font-weight:600;font-family:'IBM Plex Mono',monospace;letter-spacing:-1px;}
+.pdiff{font-size:16px;font-weight:500;padding:3px 10px;border-radius:var(--rs);font-family:'IBM Plex Mono',monospace;}
+.up{color:var(--green);background:var(--gdim);}
+.dn{color:var(--red);background:var(--rdim);}
+.nu{color:var(--text2);background:var(--bg3);}
+.ohlc-row{display:flex;gap:20px;flex-wrap:wrap;}
+.oi{text-align:right;}
+.ol{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;}
+.ov{font-size:13px;font-weight:500;font-family:'IBM Plex Mono',monospace;}
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;}
+.mc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;}
+.ml{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.mv{font-size:16px;font-weight:500;font-family:'IBM Plex Mono',monospace;}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.ct{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;}
+.cw{position:relative;height:280px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:640px){.two-col{grid-template-columns:1fr;}}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;}
+.ir{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);}
+.ir:last-child{border-bottom:none;}
+.in{font-size:12px;color:var(--text2);}
+.iv{font-size:12px;font-weight:500;font-family:'IBM Plex Mono',monospace;color:var(--text);}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;font-family:'IBM Plex Mono',monospace;}
+.tb{background:var(--gdim);color:var(--green);}
+.ts{background:var(--rdim);color:var(--red);}
+.tn{background:var(--bg3);color:var(--text3);}
+.signal-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;}
+.sdirr{font-size:14px;font-weight:600;padding:5px 16px;border-radius:20px;font-family:'IBM Plex Mono',monospace;}
+.sbuy{background:var(--gdim);color:var(--green);border:1px solid rgba(0,214,143,0.25);}
+.ssell{background:var(--rdim);color:var(--red);border:1px solid rgba(255,77,106,0.25);}
+.sneu{background:var(--bg3);color:var(--text2);border:1px solid var(--border2);}
+.lg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;}
+.lb{background:var(--bg3);border-radius:var(--rs);padding:10px;text-align:center;}
+.ll{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.lv{font-size:14px;font-weight:500;font-family:'IBM Plex Mono',monospace;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.sb2{background:var(--bg3);border-radius:var(--rs);padding:8px 10px;}
+.sbl{font-size:10px;color:var(--text3);margin-bottom:2px;}
+.sbv{font-size:12px;font-weight:500;font-family:'IBM Plex Mono',monospace;}
+.news-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;}
+.ni{padding:10px 0;border-bottom:1px solid var(--border);}
+.ni:last-child{border-bottom:none;}
+.nm{display:flex;gap:6px;align-items:center;margin-bottom:5px;flex-wrap:wrap;}
+.ntime{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;}
+.nimp{font-size:10px;padding:1px 7px;border-radius:20px;font-weight:600;}
+.ih{background:var(--rdim);color:var(--red);}
+.im{background:var(--adim);color:var(--amber);}
+.nc{font-size:10px;padding:1px 7px;border-radius:20px;}
+.ce{background:rgba(0,120,255,0.12);color:#4d9fff;}
+.cu{background:rgba(140,100,255,0.12);color:#a78bfa;}
+.ntit{font-size:13px;color:var(--text);line-height:1.45;margin-bottom:3px;}
+.nef{font-size:11px;}
+.bull{color:var(--green);}.bear{color:var(--red);}.natxt{color:var(--amber);}
+.srrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.srlab{font-size:11px;color:var(--text2);min-width:52px;}
+.srtrack{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.srfill{height:100%;border-radius:3px;transition:width .5s ease;}
+.srpct{font-size:12px;font-family:'IBM Plex Mono',monospace;font-weight:500;min-width:34px;text-align:right;}
+.crrow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);}
+.crrow:last-child{border-bottom:none;}
+.crn{font-size:12px;color:var(--text2);}
+.crv{font-size:12px;font-family:'IBM Plex Mono',monospace;font-weight:500;}
+.ebar{background:var(--rdim);border:1px solid rgba(255,77,106,0.25);border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--red);margin-bottom:4px;}
+.stbar{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--text3);}
+.dok{background:var(--green);}.der{background:var(--red);}
+.ai-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;}
+.ai-out{background:var(--bg3);border-radius:var(--rs);padding:14px;font-size:13px;line-height:1.75;color:var(--text);min-height:80px;white-space:pre-wrap;margin-bottom:12px;}
+.ai-loading{color:var(--text3);font-style:italic;}
+.ai-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-ai{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:8px 16px;color:var(--text2);font-size:12px;cursor:pointer;font-family:'Sora',sans-serif;transition:all .15s;}
+.btn-ai:hover{background:var(--bg2);color:var(--text);border-color:var(--blue);}
+.btn-ai:disabled{opacity:.4;cursor:not-allowed;}
+.chart-legend{display:flex;gap:14px;font-size:11px;color:var(--text3);margin-top:6px;}
+.leg-item{display:flex;align-items:center;gap:5px;}
+.leg-dot{width:8px;height:8px;border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="logo-pair"><span style="color:var(--blue)">EUR</span><span style="color:var(--text3)">/</span><span style="color:var(--amber)">USD</span></span>
+    <div class="live-pill"><span class="pulse"></span>LIVE</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;" id="last-up">--:--:--</span>
+    <span style="font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;" id="src-tag"></span>
+    <button class="btn" onclick="init()">↻ Actualizar</button>
+  </div>
+</div>
+
+<div id="ebar" style="display:none" class="ebar"></div>
+
+<div class="price-hero">
+  <div>
+    <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
+      <span class="price-big" id="mprice">—</span>
+      <span class="pdiff nu" id="pdiff">cargando...</span>
+    </div>
+    <div style="font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-top:4px;" id="bidask">Bid: — · Ask: —</div>
+  </div>
+  <div class="ohlc-row">
+    <div class="oi"><div class="ol">Apertura</div><div class="ov" id="ov-open">—</div></div>
+    <div class="oi"><div class="ol">Máximo</div><div class="ov" style="color:var(--green)" id="ov-high">—</div></div>
+    <div class="oi"><div class="ol">Mínimo</div><div class="ov" style="color:var(--red)" id="ov-low">—</div></div>
+    <div class="oi"><div class="ol">Cierre ant.</div><div class="ov" id="ov-prev">—</div></div>
+  </div>
+</div>
+
+<div class="metrics-row">
+  <div class="mc"><div class="ml">RSI (14)</div><div class="mv" id="m-rsi">—</div></div>
+  <div class="mc"><div class="ml">EMA 9</div><div class="mv" id="m-ema9">—</div></div>
+  <div class="mc"><div class="ml">EMA 21</div><div class="mv" id="m-ema21">—</div></div>
+  <div class="mc"><div class="ml">Momentum</div><div class="mv" id="m-mom">—</div></div>
+  <div class="mc"><div class="ml">Sesión</div><div class="mv" style="font-size:13px" id="m-sess">—</div></div>
+  <div class="mc"><div class="ml">Spread</div><div class="mv" id="m-spread">—</div></div>
+</div>
+
+<div class="chart-card">
+  <div class="ch">
+    <div>
+      <span class="ct">EUR/USD · Velas diarias + precio hoy</span>
+      <div class="chart-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--green)"></span>Alcista</span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--red)"></span>Bajista</span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--blue);border-radius:50%"></span>Hoy (live)</span>
+      </div>
+    </div>
+    <span style="font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;" id="chart-meta">cargando...</span>
+  </div>
+  <div class="cw"><canvas id="priceChart"></canvas></div>
+</div>
+
+<div class="two-col">
+  <div class="panel">
+    <div class="ch" style="margin-bottom:8px;"><span class="ct">Indicadores técnicos</span></div>
+    <div class="ir"><span class="in">RSI (14)</span><span class="iv" id="i-rsi">—</span><span class="tag tn" id="t-rsi">—</span></div>
+    <div class="ir"><span class="in">EMA 9 vs 21</span><span class="iv" id="i-ema">—</span><span class="tag tn" id="t-ema">—</span></div>
+    <div class="ir"><span class="in">Precio vs EMA9</span><span class="iv" id="i-p9">—</span><span class="tag tn" id="t-p9">—</span></div>
+    <div class="ir"><span class="in">Precio vs EMA21</span><span class="iv" id="i-p21">—</span><span class="tag tn" id="t-p21">—</span></div>
+    <div class="ir"><span class="in">Momentum (3p)</span><span class="iv" id="i-mom">—</span><span class="tag tn" id="t-mom">—</span></div>
+    <div class="ir"><span class="in">Tendencia</span><span class="iv" id="i-trend">—</span><span class="tag tn" id="t-trend">—</span></div>
+  </div>
+  <div class="panel">
+    <div class="ch" style="margin-bottom:8px;"><span class="ct">Sentimiento</span></div>
+    <div class="srrow"><span class="srlab">Alcista</span><div class="srtrack"><div class="srfill" id="bull-f" style="width:50%;background:var(--green)"></div></div><span class="srpct" style="color:var(--green)" id="bull-p">—</span></div>
+    <div class="srrow"><span class="srlab">Bajista</span><div class="srtrack"><div class="srfill" id="bear-f" style="width:50%;background:var(--red)"></div></div><span class="srpct" style="color:var(--red)" id="bear-p">—</span></div>
+    <div style="margin-top:14px;">
+      <div class="ch" style="margin-bottom:8px;"><span class="ct">Correlaciones</span></div>
+      <div class="crrow"><span class="crn">DXY (Índice Dólar)</span><span class="crv" style="color:var(--red)">−0.97 ↓</span></div>
+      <div class="crrow"><span class="crn">GBP/USD</span><span class="crv" style="color:var(--green)">+0.89 ↑</span></div>
+      <div class="crrow"><span class="crn">XAU/USD (Oro)</span><span class="crv" style="color:var(--green)">+0.61 ↑</span></div>
+      <div class="crrow"><span class="crn">US10Y (Bono)</span><span class="crv" style="color:var(--red)">−0.74 ↓</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="signal-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+    <span class="ct">Operación sugerida</span>
+    <span class="sdirr sneu" id="sig-dir">calculando...</span>
+  </div>
+  <div class="lg">
+    <div class="lb"><div class="ll">Entrada</div><div class="lv" style="color:var(--text)" id="lv-e">—</div></div>
+    <div class="lb"><div class="ll">Take Profit</div><div class="lv" style="color:var(--green)" id="lv-tp">—</div></div>
+    <div class="lb"><div class="ll">Stop Loss</div><div class="lv" style="color:var(--red)" id="lv-sl">—</div></div>
+  </div>
+  <div class="sg">
+    <div class="sb2"><div class="sbl">Resistencia 2</div><div class="sbv" style="color:var(--red)" id="sr-r2">—</div></div>
+    <div class="sb2"><div class="sbl">Resistencia 1</div><div class="sbv" style="color:#ff8099" id="sr-r1">—</div></div>
+    <div class="sb2"><div class="sbl">Soporte 1</div><div class="sbv" style="color:var(--green)" id="sr-s1">—</div></div>
+    <div class="sb2"><div class="sbl">Soporte 2</div><div class="sbv" style="color:#00a870" id="sr-s2">—</div></div>
+  </div>
+  <div style="font-size:11px;color:var(--text3);line-height:1.5;" id="sig-note">Esperando datos...</div>
+</div>
+
+<div class="ai-card">
+  <div class="ch" style="margin-bottom:12px;"><span class="ct">Análisis con IA · Claude</span></div>
+  <div class="ai-out" id="ai-out"><span class="ai-loading">Presioná un botón para obtener análisis basado en los datos actuales.</span></div>
+  <div class="ai-btns">
+    <button class="btn-ai" onclick="runAI('analysis')">✦ Analizar ahora</button>
+    <button class="btn-ai" onclick="runAI('scenarios')">⌥ Escenarios posibles</button>
+    <button class="btn-ai" onclick="runAI('news')">◎ Impacto de noticias</button>
+  </div>
+</div>
+
+<div class="news-card">
+  <div class="ch" style="margin-bottom:8px;"><span class="ct">Próximas noticias de alto impacto</span></div>
+  <div class="ni"><div class="nm"><span class="ntime">Hoy 14:30 EST</span><span class="nimp ih">Alto</span><span class="nc cu">USD</span></div><div class="ntit">PCE Core — Inflación Subyacente EE.UU. · Prev: 2.6%</div><div class="nef bear">↓ Bearish EUR/USD si dato supera la expectativa</div></div>
+  <div class="ni"><div class="nm"><span class="ntime">Hoy 15:00 EST</span><span class="nimp im">Medio</span><span class="nc cu">USD</span></div><div class="ntit">Confianza del Consumidor CB · Prev: 98.3</div><div class="nef bear">↓ Bearish si dato supera el previo</div></div>
+  <div class="ni"><div class="nm"><span class="ntime">Mañana 08:00 CET</span><span class="nimp ih">Alto</span><span class="nc ce">EUR</span></div><div class="ntit">IPC Zona Euro Flash · Prev: 2.2%</div><div class="nef bull">↑ Bullish EUR/USD si dato supera el consenso</div></div>
+  <div class="ni"><div class="nm"><span class="ntime">Jue 14:30 EST</span><span class="nimp ih">Alto</span><span class="nc cu">USD</span></div><div class="ntit">Nóminas No Agrícolas (NFP) · Prev: 185K</div><div class="nef bear">↓ Mayor dato = USD fuerte = presión bajista EUR/USD</div></div>
+  <div class="ni"><div class="nm"><span class="ntime">Vie 10:00 CET</span><span class="nimp im">Medio</span><span class="nc ce">EUR</span></div><div class="ntit">PMI Manufacturero Eurozona · Prev: 49.2</div><div class="nef natxt">↔ Dato sobre 50 podría apoyar al EUR</div></div>
+</div>
+
+<div class="stbar">
+  <span class="dot" id="sdot"></span>
+  <span id="stxt">Iniciando...</span>
+</div>
+
+</div>
+<script>
+// Proxies CORS públicos — se intentan en orden hasta que uno funcione
+const PROXIES = [
+  u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+  u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u => `https://thingproxy.freeboard.io/fetch/${u}`,
+];
+
+const AV_KEY = 'FPI919UHXY1WFATI';
+let dailyCandles = [];
+let livePrice = null, openP = null, dayH = null, dayL = null, prevClose = null;
+let lastRSI = null, lastEMA9 = null, lastEMA21 = null, lastBullScore = 0;
+
+async function fetchWithProxy(url) {
+  for (const proxy of PROXIES) {
+    try {
+      const res = await fetch(proxy(url), { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) continue;
+      const text = await res.text();
+      return JSON.parse(text);
+    } catch(e) {
+      console.warn('proxy falló, probando siguiente...', e.message);
+    }
+  }
+  throw new Error('Todos los proxies fallaron');
+}
+
+// ─── Indicadores ─────────────────────────────────────────────────────────────
+function calcRSI(arr,p=14){
+  if(arr.length<p+1)return null;
+  const r=arr.slice(-p-1);let g=0,l=0;
+  for(let i=1;i<r.length;i++){const d=r[i]-r[i-1];d>0?g+=d:l+=Math.abs(d);}
+  const ag=g/p,al=l/p;if(al===0)return 100;
+  return+(100-(100/(1+ag/al))).toFixed(2);
+}
+function calcEMA(arr,p){
+  if(arr.length<p)return null;
+  const k=2/(p+1);let e=arr.slice(0,p).reduce((a,b)=>a+b,0)/p;
+  for(let i=p;i<arr.length;i++)e=arr[i]*k+e*(1-k);
+  return+e.toFixed(5);
+}
+
+// ─── Canvas candlestick ───────────────────────────────────────────────────────
+function drawCandles(){
+  const canvas = document.getElementById('priceChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const all = [...dailyCandles];
+  if(livePrice && all.length > 0){
+    const last = all[all.length-1];
+    all.push({
+      t:'Hoy', o:last.c,
+      h:Math.max(last.c, livePrice, dayH||livePrice),
+      l:Math.min(last.c, livePrice, dayL||livePrice),
+      c:livePrice, isLive:true
+    });
+  }
+
+  if(all.length < 2){
+    ctx.fillStyle='#545a66';ctx.font='13px IBM Plex Mono';ctx.textAlign='center';
+    ctx.fillText('Cargando historial...', W/2, H/2); return;
+  }
+
+  const GL=8,GR=58,GT=12,GB=30;
+  const CW=W-GL-GR, CH=H-GT-GB;
+  let minP=Math.min(...all.map(c=>c.l));
+  let maxP=Math.max(...all.map(c=>c.h));
+  const pad=(maxP-minP)*0.08||0.001;
+  minP-=pad; maxP+=pad;
+  const pR=maxP-minP;
+  const toY=p=>GT+CH*(1-(p-minP)/pR);
+  const cw=Math.max(3,Math.floor(CW/all.length)-2);
+  const step=CW/all.length;
+
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const y=GT+CH*(i/4);
+    ctx.beginPath();ctx.moveTo(GL,y);ctx.lineTo(W-GR,y);ctx.stroke();
+    ctx.fillStyle='#545a66';ctx.font='10px IBM Plex Mono';ctx.textAlign='left';
+    ctx.fillText((maxP-pR*(i/4)).toFixed(4),W-GR+4,y+3);
+  }
+
+  // Labels X
+  ctx.fillStyle='#545a66';ctx.font='10px IBM Plex Mono';ctx.textAlign='center';
+  const xStep=Math.max(1,Math.floor(all.length/7));
+  for(let i=0;i<all.length;i+=xStep){
+    ctx.fillText(all[i].t, GL+i*step+step/2, H-8);
+  }
+  if(all[all.length-1].isLive){
+    ctx.fillStyle='#4d9fff';
+    ctx.fillText('Hoy', GL+(all.length-1)*step+step/2, H-8);
+  }
+
+  // Velas
+  all.forEach((c,i)=>{
+    const x=GL+i*step+step/2;
+    const isBull=c.c>=c.o;
+    const color=c.isLive?'#4d9fff':(isBull?'#00d68f':'#ff4d6a');
+    ctx.strokeStyle=color;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,toY(c.h));ctx.lineTo(x,toY(c.l));ctx.stroke();
+    const bTop=Math.min(toY(c.o),toY(c.c));
+    const bH=Math.max(1.5,Math.abs(toY(c.c)-toY(c.o)));
+    if(c.isLive){
+      ctx.strokeStyle='#4d9fff';ctx.lineWidth=1.5;
+      ctx.strokeRect(x-cw/2,bTop,cw,bH);
+      ctx.fillStyle='rgba(77,159,255,0.2)';
+      ctx.fillRect(x-cw/2,bTop,cw,bH);
+      ctx.beginPath();ctx.arc(x,toY(livePrice),3,0,Math.PI*2);
+      ctx.fillStyle='#4d9fff';ctx.fill();
+    } else {
+      ctx.fillStyle=color;
+      ctx.fillRect(x-cw/2,bTop,cw,bH);
+    }
+  });
+  document.getElementById('chart-meta').textContent=all.length+' velas · diario + hoy live';
+}
+
+function resizeCanvas(){
+  const canvas=document.getElementById('priceChart');
+  const wrap=canvas.parentElement;
+  canvas.width=wrap.clientWidth;
+  canvas.height=wrap.clientHeight;
+  drawCandles();
+}
+
+function setStatus(ok,msg){
+  document.getElementById('sdot').className='dot '+(ok?'dok':'der');
+  document.getElementById('stxt').textContent=msg;
+}
+
+function updateUI(price,open,high,low,prev){
+  const diff=price-open,pct=diff/open*100;
+  document.getElementById('mprice').textContent=price.toFixed(5);
+  const de=document.getElementById('pdiff');
+  de.textContent=(diff>=0?'+':'')+diff.toFixed(5)+' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%)';
+  de.className='pdiff '+(diff>0?'up':diff<0?'dn':'nu');
+  document.getElementById('bidask').textContent='Bid: '+(price-0.00006).toFixed(5)+' · Ask: '+(price+0.00006).toFixed(5);
+  document.getElementById('ov-open').textContent=open.toFixed(5);
+  document.getElementById('ov-high').textContent=high.toFixed(5);
+  document.getElementById('ov-low').textContent=low.toFixed(5);
+  document.getElementById('ov-prev').textContent=prev.toFixed(5);
+  document.getElementById('m-spread').textContent='1.2 pip';
+
+  const closes=[...dailyCandles.map(c=>c.c),price];
+  const r=calcRSI(closes),e9=calcEMA(closes,9),e21=calcEMA(closes,21);
+  lastRSI=r;lastEMA9=e9;lastEMA21=e21;
+
+  if(r!==null){document.getElementById('m-rsi').textContent=r.toFixed(1);document.getElementById('i-rsi').textContent=r.toFixed(1);const rb=document.getElementById('t-rsi');if(r>70){rb.textContent='Sobrecompra';rb.className='tag ts';}else if(r<30){rb.textContent='Sobreventa';rb.className='tag tb';}else if(r>55){rb.textContent='Alcista';rb.className='tag tb';}else if(r<45){rb.textContent='Bajista';rb.className='tag ts';}else{rb.textContent='Neutral';rb.className='tag tn';}}
+  if(e9!==null){document.getElementById('m-ema9').textContent=e9.toFixed(5);document.getElementById('i-p9').textContent=e9.toFixed(5);const b=document.getElementById('t-p9');if(price>e9){b.textContent='Precio arriba';b.className='tag tb';}else{b.textContent='Precio abajo';b.className='tag ts';}}
+  if(e21!==null){document.getElementById('m-ema21').textContent=e21.toFixed(5);document.getElementById('i-p21').textContent=e21.toFixed(5);const b=document.getElementById('t-p21');if(price>e21){b.textContent='Precio arriba';b.className='tag tb';}else{b.textContent='Precio abajo';b.className='tag ts';}}
+  if(e9!==null&&e21!==null){const ie=document.getElementById('i-ema'),te=document.getElementById('t-ema');if(e9>e21){ie.textContent='EMA9 > EMA21';te.textContent='Cruce alcista';te.className='tag tb';}else{ie.textContent='EMA9 < EMA21';te.textContent='Cruce bajista';te.className='tag ts';}}
+  if(closes.length>3){const mom=closes[closes.length-1]-closes[closes.length-4];document.getElementById('m-mom').textContent=(mom>=0?'+':'')+(mom*10000).toFixed(1)+' p';document.getElementById('i-mom').textContent=(mom>=0?'+':'')+(mom*10000).toFixed(1)+' pip';const mb=document.getElementById('t-mom');if(mom>0){mb.textContent='Positivo';mb.className='tag tb';}else if(mom<0){mb.textContent='Negativo';mb.className='tag ts';}else{mb.textContent='Neutro';mb.className='tag tn';}}
+
+  let bs=0;
+  if(r!==null&&r>50)bs++;
+  if(e9!==null&&e21!==null&&e9>e21)bs++;
+  if(e9!==null&&price>e9)bs++;
+  if(e21!==null&&price>e21)bs++;
+  lastBullScore=bs;
+
+  const te=document.getElementById('i-trend'),tt=document.getElementById('t-trend');
+  if(bs>=3){te.textContent='Alcista';tt.textContent='↑ Compra';tt.className='tag tb';}
+  else if(bs<=1){te.textContent='Bajista';tt.textContent='↓ Venta';tt.className='tag ts';}
+  else{te.textContent='Mixta';tt.textContent='→ Esperar';tt.className='tag tn';}
+
+  const bull=Math.round((bs/4)*100),bear=100-bull;
+  document.getElementById('bull-f').style.width=bull+'%';document.getElementById('bear-f').style.width=bear+'%';
+  document.getElementById('bull-p').textContent=bull+'%';document.getElementById('bear-p').textContent=bear+'%';
+
+  const pivot=+((high+low+price)/3).toFixed(5);
+  const r1=+(2*pivot-low).toFixed(5),r2=+(pivot+(high-low)).toFixed(5);
+  const s1=+(2*pivot-high).toFixed(5),s2=+(pivot-(high-low)).toFixed(5);
+  document.getElementById('sr-r2').textContent=r2.toFixed(5);document.getElementById('sr-r1').textContent=r1.toFixed(5);
+  document.getElementById('sr-s1').textContent=s1.toFixed(5);document.getElementById('sr-s2').textContent=s2.toFixed(5);
+
+  const sd=document.getElementById('sig-dir');
+  if(bs>=3){sd.textContent='▲ COMPRA';sd.className='sdirr sbuy';document.getElementById('lv-e').textContent=price.toFixed(5);document.getElementById('lv-tp').textContent=r1.toFixed(5);document.getElementById('lv-sl').textContent=s1.toFixed(5);const rr=Math.abs(r1-price)/Math.abs(price-s1);document.getElementById('sig-note').textContent='R:R estimado 1:'+rr.toFixed(2)+' · No es asesoramiento financiero';}
+  else if(bs<=1){sd.textContent='▼ VENTA';sd.className='sdirr ssell';document.getElementById('lv-e').textContent=price.toFixed(5);document.getElementById('lv-tp').textContent=s1.toFixed(5);document.getElementById('lv-sl').textContent=r1.toFixed(5);const rr=Math.abs(price-s1)/Math.abs(r1-price);document.getElementById('sig-note').textContent='R:R estimado 1:'+rr.toFixed(2)+' · No es asesoramiento financiero';}
+  else{sd.textContent='↔ NEUTRAL';sd.className='sdirr sneu';document.getElementById('lv-e').textContent='—';document.getElementById('lv-tp').textContent=r1.toFixed(5);document.getElementById('lv-sl').textContent=s1.toFixed(5);document.getElementById('sig-note').textContent='Sin señal clara · Esperar confirmación · No es asesoramiento financiero';}
+
+  const h=new Date().getUTCHours();
+  document.getElementById('m-sess').textContent=h>=13&&h<22?'Nueva York':h>=7&&h<16?'Londres':h>=0&&h<9?'Tokio':'Sydney';
+  document.getElementById('last-up').textContent=new Date().toLocaleTimeString('es-ES');
+}
+
+// ─── Cargar historial diario (Alpha Vantage via proxy) ────────────────────────
+async function loadHistory(){
+  setStatus(false,'Cargando historial...');
+  try {
+    const url=`https://www.alphavantage.co/query?function=FX_DAILY&from_symbol=EUR&to_symbol=USD&outputsize=compact&apikey=${AV_KEY}`;
+    const json = await fetchWithProxy(url);
+    const ts=json['Time Series FX (Daily)'];
+    if(!ts)throw new Error('sin datos AV');
+    const keys=Object.keys(ts).sort().slice(-50);
+    dailyCandles=keys.map(k=>({t:k.slice(5),o:+ts[k]['1. open'],h:+ts[k]['2. high'],l:+ts[k]['3. low'],c:+ts[k]['4. close']}));
+    prevClose=dailyCandles[dailyCandles.length-1].c;
+    openP=prevClose; dayH=prevClose; dayL=prevClose;
+    document.getElementById('src-tag').textContent=dailyCandles.length+' velas AV';
+    resizeCanvas();
+    return true;
+  } catch(e){
+    console.warn('historial AV falló:',e.message);
+    return false;
+  }
+}
+
+// ─── Precio live (frankfurter via proxy) ─────────────────────────────────────
+async function fetchLive(){
+  try {
+    const url='https://api.frankfurter.app/latest?from=EUR&to=USD';
+    const data = await fetchWithProxy(url);
+    const price=+data.rates.USD;
+    livePrice=price;
+    if(!openP)openP=price;
+    if(!dayH||price>dayH)dayH=price;
+    if(!dayL||price<dayL)dayL=price;
+    if(!prevClose)prevClose=price;
+    updateUI(price,openP,dayH,dayL,prevClose);
+    drawCandles();
+    document.getElementById('ebar').style.display='none';
+    setStatus(true,'Precio real · frankfurter.app · actualiza cada 30 seg');
+  } catch(e){
+    document.getElementById('ebar').style.display='block';
+    document.getElementById('ebar').textContent='Error al obtener precio: '+e.message+'. Verificá tu conexión a internet.';
+    setStatus(false,'Error de conexión');
+  }
+}
+
+// ─── AI ───────────────────────────────────────────────────────────────────────
+async function runAI(type){
+  const price=livePrice||0;
+  const context=`Datos EUR/USD:\n- Precio: ${price.toFixed(5)}\n- Apertura: ${(openP||0).toFixed(5)} | Máx: ${(dayH||0).toFixed(5)} | Mín: ${(dayL||0).toFixed(5)}\n- RSI: ${lastRSI?lastRSI.toFixed(1):'N/A'} | EMA9: ${lastEMA9?lastEMA9.toFixed(5):'N/A'} | EMA21: ${lastEMA21?lastEMA21.toFixed(5):'N/A'}\n- Tendencia: ${lastBullScore>=3?'Alcista':lastBullScore<=1?'Bajista':'Mixta'} (${lastBullScore}/4)\n- Velas diarias: ${dailyCandles.length}`;
+  const prompts={
+    analysis:`Eres analista de divisas profesional. ${context}\n\nAnálisis técnico-fundamental EUR/USD en español (máx 220 palabras):\n1. Tendencia y sesgo dominante\n2. Nivel clave a vigilar hoy\n3. Riesgo principal próximas horas\nDirecto y profesional.`,
+    scenarios:`Eres trader cuantitativo experto. ${context}\n\n3 escenarios EUR/USD en español:\n🟢 ALCISTA: condición → objetivo → invalidación\n🔴 BAJISTA: condición → objetivo → invalidación\n⚪ LATERAL: rango → cuándo actuar\n\nMáx 180 palabras.`,
+    news:`Eres analista macro de divisas. ${context}\n\nImpacto de noticias sobre EUR/USD:\n- PCE Core EE.UU. (hoy)\n- IPC Eurozona Flash (mañana)\n- NFP (jueves)\n\nMáx 200 palabras. Sin preamble.`
+  };
+  document.querySelectorAll('.btn-ai').forEach(b=>b.disabled=true);
+  const out=document.getElementById('ai-out');
+  out.innerHTML='<span class="ai-loading">Analizando con IA... ⏳</span>';
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompts[type]}]})});
+    const data=await res.json();
+    out.textContent=data.content?.map(b=>b.text||'').join('')||'Error en respuesta.';
+  } catch(e){
+    out.textContent='Error al conectar con Claude. Verificá tu conexión.';
+  } finally {
+    document.querySelectorAll('.btn-ai').forEach(b=>b.disabled=false);
+  }
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+async function init(){
+  window.addEventListener('resize',resizeCanvas);
+  setTimeout(resizeCanvas,100);
+  await loadHistory();
+  await fetchLive();
+  setInterval(fetchLive,30000);
+}
+
+init();
+</script>
+</body>
+</html>
